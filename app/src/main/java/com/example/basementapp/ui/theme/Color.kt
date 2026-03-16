@@ -23,7 +23,6 @@ val ColorBackgroundWhite = Color(0xFFF4F4F4)
 val BottomNavi = Color(0xFFE2E2E2)
 
 val Vtoroicvet = Color(0xEE1E1E1E)
-
 val Fonmain = Color(0xFF191919)
 
 val Barcolorr = Color(0xFF565656 )

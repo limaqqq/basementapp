@@ -30,7 +30,7 @@ class MainActivity : ComponentActivity() {
 
                 NavHost(
                     navController = navController,
-                    startDestination = "auth"
+                    startDestination = "main"
                 ){
                     composable ("auth" ){
                         Authorization(

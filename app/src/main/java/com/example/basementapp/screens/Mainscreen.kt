@@ -22,6 +22,7 @@ import androidx.navigation.NavHostController
 import com.example.basementapp.ui.theme.Barcolorr
 import com.example.basementapp.ui.theme.Fonmain
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import com.example.basementapp.R
@@ -97,6 +98,23 @@ fun MainScreen(
                         unselectedIconColor = Color.Gray
                     )
                 )
+                NavigationBarItem(
+                    selected = selectedItem == 3,
+                    onClick = { selectedItem = 3 },
+                    icon = { Icon(
+                        painterResource(id = R.drawable.profileicon),
+                        "profileitem",
+                        modifier = Modifier
+                            .size(45.dp)
+
+                    )
+                    },
+                    colors = NavigationBarItemDefaults.colors(
+                        indicatorColor = ColorFrame.copy(alpha = 1f),
+                        selectedIconColor = Color.White,
+                        unselectedIconColor = Color.Gray
+                    )
+                )
             }
         }
     ){innerPadding->
@@ -109,6 +127,7 @@ fun MainScreen(
                 0 -> search()
                 1 -> Home()
                 2 -> izbrannoe()
+                3 -> profile()
             }
     }
     }

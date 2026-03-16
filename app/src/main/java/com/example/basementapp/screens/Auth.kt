@@ -76,7 +76,7 @@ fun Authorization(navController: NavHostController, Authorization: MutableState<
         Scaffold(
             modifier = Modifier
                 .fillMaxSize(),
-            containerColor = Color.Transparent
+//            containerColor = Color.Transparent
 //        containerColor = ColorBackgroundDark
 //            .background(color = ColorBackgroundDark)
         ) { innerPadding ->

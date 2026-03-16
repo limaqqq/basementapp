@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.basementapp.R
 import com.example.basementapp.ui.theme.ColorButton
+import com.example.basementapp.ui.theme.ColorText
 import com.example.basementapp.ui.theme.MyCustomFont
 
 @Composable
@@ -32,49 +33,11 @@ fun Home() {
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 16.dp)
-    ) {Row {
-     IconButton(
-         onClick = {},
-         modifier = Modifier
-             .size(60.dp)
-             .padding(top = 17.dp)
-     ) {
-         Icon(
-             painterResource(R.drawable.tripoloski),
-                     contentDescription = "Перейти в настройки",
-             modifier = Modifier.size(40.dp),
-             tint = Color.Unspecified
-         )
-     }
-        Spacer(modifier = Modifier.width(250.dp))
-        IconButton(
-            onClick = {},
-            modifier = Modifier
-                .size(55.dp)
-                .padding(top = 17.dp)
-        ) {
-            Icon(
-                painterResource(R.drawable.profileicon),
-                contentDescription = "Перейти в профиль",
-                modifier = Modifier.size(50.dp),
-                tint = Color.White
-            )
-    }
-    }
-
-
-
-
-        Spacer(modifier = Modifier.height(40.dp))
-        ClothingItemRow(imageRes = R.drawable.kurtka)
-        ClothingItemRow(imageRes = R.drawable.dzinsi)
-        ClothingItemRow(imageRes = R.drawable.vans)
-        Spacer(modifier = Modifier.weight(1f))
-
+    ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 20.dp),
+                .padding(bottom = 5.dp),
             contentAlignment = Alignment.Center,
         ) {
             Button(
@@ -87,13 +50,47 @@ fun Home() {
             ) {
                 Text(
                     text = "ВЫБРАТЬ КАТЕГОРИЮ",
+                    color = Color.White,
                     style = TextStyle(
                         fontFamily = MyCustomFont,
-                        fontWeight = FontWeight.Medium
+                        fontWeight = FontWeight.Medium,
                     )
                 )
             }
         }
+
+
+
+
+        Spacer(modifier = Modifier.height(40.dp))
+        ClothingItemRow(imageRes = R.drawable.kurtka)
+        ClothingItemRow(imageRes = R.drawable.dzinsi)
+        ClothingItemRow(imageRes = R.drawable.vans)
+        Spacer(modifier = Modifier.weight(1f))
+
+//        Box(
+//            modifier = Modifier
+//                .fillMaxWidth()
+//                .padding(bottom = 20.dp),
+//            contentAlignment = Alignment.Center,
+//        ) {
+//            Button(
+//                onClick = {},
+//                shape = RoundedCornerShape(10.dp),
+//                colors = ButtonDefaults.buttonColors(
+//                    containerColor = ColorButton.copy(alpha = 0.1f)
+//                ),
+//
+//            ) {
+//                Text(
+//                    text = "ВЫБРАТЬ КАТЕГОРИЮ",
+//                    style = TextStyle(
+//                        fontFamily = MyCustomFont,
+//                        fontWeight = FontWeight.Medium
+//                    )
+//                )
+//            }
+//        }
     }
 }
 
