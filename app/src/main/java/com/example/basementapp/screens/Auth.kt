@@ -34,7 +34,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
@@ -48,11 +47,21 @@ import com.example.basementapp.ui.theme.ColorText
 import com.example.basementapp.ui.theme.Vtoroicvet
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.navigation.NavHostController
 import com.example.basementapp.ui.theme.MyCustomFont
+import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.compose.auth.composeAuth
+import io.github.jan.supabase.compose.auth.composable.NativeSignInResult
+import io.github.jan.supabase.compose.auth.composable.rememberSignInWithGoogle
+
 
 @Composable
-fun Authorization(navController: NavHostController, Authorization: MutableState<Boolean>) {
+fun Authorization(navController: NavHostController,
+                  isAuthorized: MutableState<Boolean>,
+                  supabase: SupabaseClient
+)
+{
 
     val login = remember { mutableStateOf(TextFieldValue("")) }
     val password = remember { mutableStateOf(TextFieldValue("")) }
@@ -62,6 +71,25 @@ fun Authorization(navController: NavHostController, Authorization: MutableState<
 
     val context = LocalContext.current
 
+    val action = supabase.composeAuth.rememberSignInWithGoogle(
+        onResult = { result ->
+            when (result) {
+                is NativeSignInResult.Success -> {
+                    isAuthorized.value = true
+                    navController.navigate("main") {
+                        popUpTo("auth") { inclusive = true }
+                    }
+                }
+                is NativeSignInResult.Error -> {
+                    Toast.makeText(context, "Ошибка: ${result.message}", Toast.LENGTH_SHORT).show()
+                }
+                else -> {}
+            }
+        },
+        fallback = {
+        }
+    )
+
     val gradientBackground = Brush.verticalGradient(
         colors = listOf<Color>(
             ColorBackgroundDark,
@@ -69,201 +97,165 @@ fun Authorization(navController: NavHostController, Authorization: MutableState<
         )
     )
 
-     val uriHandler = LocalUriHandler.current
-
-
-
-        Scaffold(
+    Scaffold(
+        modifier = Modifier
+            .fillMaxSize(),
+    ) { innerPadding ->
+        Column(
             modifier = Modifier
-                .fillMaxSize(),
-//            containerColor = Color.Transparent
-//        containerColor = ColorBackgroundDark
-//            .background(color = ColorBackgroundDark)
-        ) { innerPadding ->
-            Column(
+                .padding(innerPadding)
+                .fillMaxSize()
+                .background(gradientBackground),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Box(
                 modifier = Modifier
-                    .padding(innerPadding)
-                    .fillMaxSize()
-                    .background(gradientBackground),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .padding(bottom = 10.dp),
+                contentAlignment = Alignment.BottomEnd
             ) {
-                Box(
-                    modifier = Modifier
-                        .padding(bottom = 10.dp),
-                    contentAlignment = Alignment.BottomEnd
-                ) {
-                    Card(
-                        modifier = Modifier,
-                        shape = CircleShape,
-                        border = BorderStroke(2.dp, ColorFrame)
-                    ) {
-                        Image(
-                            painter = painterResource(R.drawable.profileicon),
-                            contentDescription = "image",
-                            modifier = Modifier
-                                .size(70.dp),
-                            contentScale = ContentScale.Crop,
-                        )
-                    }
-//
-//
-//                Text(
-//                    "User",
-//                    fontSize = 18.sp,
-//                    color = if (login.value.text == savedlogin && password.value.text == savedpassword){
-//                        ColorFrame}
-//                    else {
-//                        Color.White
-//                    }
-//                )
-                }
                 Card(
-                    modifier = Modifier
-                        .fillMaxWidth(0.8f)
-                        .padding(top = 32.dp),
-                    shape = RoundedCornerShape(15.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = ColorButton.copy(alpha = 0.2f)
-                    )
-
+                    modifier = Modifier,
+                    shape = CircleShape,
+                    border = BorderStroke(2.dp, ColorFrame)
                 ) {
-                    Column(
+                    Image(
+                        painter = painterResource(R.drawable.profileicon),
+                        contentDescription = "image",
                         modifier = Modifier
-                            .padding(20.dp)
-                    ) {
-                        Text(
-                            text = "Авторизация",
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 5.dp),
-                            color = ColorText,
-                            textAlign = TextAlign.Center,
-                                    style = TextStyle
-                                    (
-                                            fontFamily = MyCustomFont,
+                            .size(70.dp),
+                        contentScale = ContentScale.Crop,
+                    )
+                }
+            }
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth(0.8f)
+                    .padding(top = 32.dp),
+                shape = RoundedCornerShape(15.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = ColorButton.copy(alpha = 0.2f)
+                )
+
+            ) {
+                Column(
+                    modifier = Modifier
+                        .padding(20.dp)
+                ) {
+                    Text(
+                        text = "Авторизация",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 5.dp),
+                        color = ColorText,
+                        textAlign = TextAlign.Center,
+                        style = TextStyle
+                            (
+                            fontFamily = MyCustomFont,
                             fontWeight = FontWeight.Medium,
                             fontSize = 25.sp
                         )
-                        )
+                    )
 
-                        TextField(
-                            value = login.value,
-                            onValueChange = { login.value = it },
-                            placeholder = { Text("Номер/Почта", color = Color.Gray,  style = TextStyle
+                    TextField(
+                        value = login.value,
+                        onValueChange = { login.value = it },
+                        placeholder = { Text("Номер/Почта", color = Color.Gray,  style = TextStyle
+                            (
+                            fontFamily = MyCustomFont,
+                            fontWeight = FontWeight.Normal,
+                            fontSize = 15.sp
+                        )) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = TextFieldDefaults.colors(
+                            focusedContainerColor = Color.Transparent,
+                            unfocusedContainerColor = Color.Transparent,
+                            focusedIndicatorColor = ColorFrame,
+                            unfocusedIndicatorColor = Color.Gray,
+                            focusedTextColor = Color.White,
+                            unfocusedTextColor = Color.White
+                        )
+                    )
+                    TextField(
+                        value = password.value,
+                        onValueChange = { password.value = it },
+                        placeholder = { Text("Пароль",
+                            color = Color.Gray,
+                            style = TextStyle
                                 (
                                 fontFamily = MyCustomFont,
                                 fontWeight = FontWeight.Normal,
                                 fontSize = 15.sp
-                            )) },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = TextFieldDefaults.colors(
-                                focusedContainerColor = Color.Transparent,
-                                unfocusedContainerColor = Color.Transparent,
-                                focusedIndicatorColor = ColorFrame,
-                                unfocusedIndicatorColor = Color.Gray,
-                                focusedTextColor = Color.White,
-                                unfocusedTextColor = Color.White
                             )
                         )
-                        TextField(
-                            value = password.value,
-                            onValueChange = { password.value = it },
-                            placeholder = { Text("Пароль",
-                                color = Color.Gray,
-                                style = TextStyle
-                                    (
-                                fontFamily = MyCustomFont,
-                                fontWeight = FontWeight.Normal,
-                                fontSize = 15.sp
-                                            )
-                            )
-                                          },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = TextFieldDefaults.colors(
-                                focusedContainerColor = Color.Transparent,
-                                unfocusedContainerColor = Color.Transparent,
-                                focusedIndicatorColor = ColorFrame,
-                                unfocusedIndicatorColor = Color.Gray,
-                                focusedTextColor = Color.White,
-                                unfocusedTextColor = Color.White,
+                        },
+                        visualTransformation = PasswordVisualTransformation(),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = TextFieldDefaults.colors(
+                            focusedContainerColor = Color.Transparent,
+                            unfocusedContainerColor = Color.Transparent,
+                            focusedIndicatorColor = ColorFrame,
+                            unfocusedIndicatorColor = Color.Gray,
+                            focusedTextColor = Color.White,
+                            unfocusedTextColor = Color.White,
 
                             )
-                        )
+                    )
 
-                        Button(
-                            onClick = {
-                                if (login.value.text == savedlogin && password.value.text == savedpassword) {
-                                    Authorization.value = true
-                                    navController.navigate("main"){
-                                        popUpTo("auth") { inclusive = true }
-                                    }
-                                } else {
-                                    Toast.makeText(context, "Неверный логин или пароль", Toast.LENGTH_SHORT).show()
+                    Button(
+                        onClick = {
+                            if (login.value.text == savedlogin && password.value.text == savedpassword) {
+                                isAuthorized.value = true
+                                navController.navigate("main"){
+                                    popUpTo("auth") { inclusive = true }
                                 }
-                            },
-                            modifier = Modifier
-                                .align(Alignment.CenterHorizontally)
-                                .fillMaxWidth(0.6f)
-                                .height(55.dp)
-                                .padding(top = 10.dp),
-                            shape = RoundedCornerShape(13.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = if (login.value.text == savedlogin && password.value.text == savedpassword)
-                                    ColorFrame else ColorButton
+                            } else {
+                                Toast.makeText(context, "Неверный логин или пароль", Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        modifier = Modifier
+                            .align(Alignment.CenterHorizontally)
+                            .fillMaxWidth(0.6f)
+                            .height(55.dp)
+                            .padding(top = 10.dp),
+                        shape = RoundedCornerShape(13.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (login.value.text == savedlogin && password.value.text == savedpassword)
+                                ColorFrame else ColorButton
+                        )
+                    ) {
+                        Text(text = "Вход",
+                            color = Color.White,
+                            style = TextStyle(
+                                fontFamily = MyCustomFont,
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 20.sp
                             )
-                        ) {
-                            Text(text = "Вход",
-                                color = Color.White,
-                                style = TextStyle(
-                                    fontFamily = MyCustomFont,
-                                    fontWeight = FontWeight.Medium,
-                                    fontSize = 20.sp
-                                )
-                            )
-
-                        }
+                        )
 
                     }
-                }
 
-                IconButton(
-                    onClick = {
-                        uriHandler.openUri("https://google.com")
-                    },
+                }
+            }
+
+            IconButton(
+                onClick = {
+                    action.startFlow()
+                },
+                modifier = Modifier
+                    .size(45.dp)
+                    .padding(top = 13.dp)
+            ) {
+                Icon(
+                    painterResource(R.drawable.googleicon),
+                    contentDescription = "Войти через Google",
                     modifier = Modifier
-                        .size(45.dp)
-                        .padding(top = 13.dp)
-                ) {
-                    Icon(
-                        painterResource(R.drawable.googleicon),
-                        contentDescription = "Перейти в гугл",
-                        modifier = Modifier
-                            .size(45.dp),
-                        tint = Color.Unspecified
-                    )
-                }
-
-//            IconButton(
-//                onClick = {
-//                    // Здесь указываешь нужную ссылку
-//                    uriHandler.openUri("https://google.com")
-//                },
-//                modifier = Modifier
-//                    .align(Alignment.BottomCenter)
-//                    .size(45.dp)
-//                    .padding(top = 13.dp)
-//            ) {
-//                Icon(
-//                    painterResource(R.drawable.googleicon),
-//                    contentDescription = "Перейти в гугл",
-//                    modifier = Modifier.size(45.dp),
-//                    tint = Color.Unspecified
-//                )
-//        }
+                        .size(45.dp),
+                    tint = Color.Unspecified
+                )
             }
         }
-
+    }
 }
