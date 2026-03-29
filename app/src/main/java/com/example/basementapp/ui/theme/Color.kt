@@ -30,3 +30,5 @@ val Barcolorr = Color(0xFF565656 )
 val Spisokizbrannogo = Color(0xFF565656 )
 
 val Cvetpoiska = Color(0xFF565656 )
+
+val Cvettextaneznachit = Color(0xFF989AA2)

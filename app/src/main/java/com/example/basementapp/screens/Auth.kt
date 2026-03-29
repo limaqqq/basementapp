@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -22,12 +23,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -49,27 +52,29 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.navigation.NavHostController
+import com.example.basementapp.ui.theme.Cvettextaneznachit
 import com.example.basementapp.ui.theme.MyCustomFont
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.compose.auth.composeAuth
 import io.github.jan.supabase.compose.auth.composable.NativeSignInResult
 import io.github.jan.supabase.compose.auth.composable.rememberSignInWithGoogle
+import io.github.jan.supabase.auth.auth
+import io.github.jan.supabase.auth.providers.builtin.Email
+import io.github.jan.supabase.compose.auth.composeAuth
+import io.github.jan.supabase.compose.auth.composable.rememberSignInWithGoogle
+import kotlinx.coroutines.launch
 
 
 @Composable
-fun Authorization(navController: NavHostController,
-                  isAuthorized: MutableState<Boolean>,
-                  supabase: SupabaseClient
-)
-{
-
-    val login = remember { mutableStateOf(TextFieldValue("")) }
-    val password = remember { mutableStateOf(TextFieldValue("")) }
-
-    val savedlogin = "basement@mail.ru"
-    val savedpassword = "basement"
-
+fun Authorization(
+    navController: NavHostController,
+    isAuthorized: MutableState<Boolean>,
+    supabase: SupabaseClient
+) {
+    val loginState = remember { mutableStateOf(TextFieldValue("")) }
+    val passwordState = remember { mutableStateOf(TextFieldValue("")) }
     val context = LocalContext.current
+    val scope = rememberCoroutineScope() // Для работы с сетью
 
     val action = supabase.composeAuth.rememberSignInWithGoogle(
         onResult = { result ->
@@ -81,41 +86,40 @@ fun Authorization(navController: NavHostController,
                     }
                 }
                 is NativeSignInResult.Error -> {
-                    Toast.makeText(context, "Ошибка: ${result.message}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Ошибка Google: ${result.message}", Toast.LENGTH_SHORT).show()
                 }
                 else -> {}
             }
-        },
-        fallback = {
         }
     )
 
     val gradientBackground = Brush.verticalGradient(
-        colors = listOf<Color>(
-            ColorBackgroundDark,
-            Vtoroicvet
-        )
+        colors = listOf(ColorBackgroundDark, Vtoroicvet)
     )
 
-    Scaffold(
-        modifier = Modifier
-            .fillMaxSize(),
+    Scaffold(modifier = Modifier
+        .fillMaxSize()
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
                 .background(gradientBackground),
-            verticalArrangement = Arrangement.Center,
+            //verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Box(
+
+            Spacer(
                 modifier = Modifier
-                    .padding(bottom = 10.dp),
-                contentAlignment = Alignment.BottomEnd
+                .height(130.dp)
+            )
+
+
+
+            Box(modifier = Modifier
+                .padding(bottom = 10.dp)
             ) {
                 Card(
-                    modifier = Modifier,
                     shape = CircleShape,
                     border = BorderStroke(2.dp, ColorFrame)
                 ) {
@@ -128,20 +132,19 @@ fun Authorization(navController: NavHostController,
                     )
                 }
             }
+
+
             Card(
                 modifier = Modifier
                     .fillMaxWidth(0.8f)
                     .padding(top = 32.dp),
                 shape = RoundedCornerShape(15.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = ColorButton.copy(alpha = 0.2f)
-                )
-
+                colors = CardDefaults.cardColors(containerColor = ColorButton.copy(alpha = 0.2f))
             ) {
-                Column(
-                    modifier = Modifier
-                        .padding(20.dp)
-                ) {
+                Column(modifier = Modifier
+                    .padding(20.dp)
+                )
+                 {
                     Text(
                         text = "Авторизация",
                         modifier = Modifier
@@ -149,8 +152,7 @@ fun Authorization(navController: NavHostController,
                             .padding(vertical = 5.dp),
                         color = ColorText,
                         textAlign = TextAlign.Center,
-                        style = TextStyle
-                            (
+                        style = TextStyle(
                             fontFamily = MyCustomFont,
                             fontWeight = FontWeight.Medium,
                             fontSize = 25.sp
@@ -158,14 +160,9 @@ fun Authorization(navController: NavHostController,
                     )
 
                     TextField(
-                        value = login.value,
-                        onValueChange = { login.value = it },
-                        placeholder = { Text("Номер/Почта", color = Color.Gray,  style = TextStyle
-                            (
-                            fontFamily = MyCustomFont,
-                            fontWeight = FontWeight.Normal,
-                            fontSize = 15.sp
-                        )) },
+                        value = loginState.value,
+                        onValueChange = { loginState.value = it },
+                        placeholder = { Text("Номер/Почта", color = Color.Gray, style = TextStyle(fontFamily = MyCustomFont, fontSize = 15.sp)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         colors = TextFieldDefaults.colors(
@@ -177,19 +174,11 @@ fun Authorization(navController: NavHostController,
                             unfocusedTextColor = Color.White
                         )
                     )
+
                     TextField(
-                        value = password.value,
-                        onValueChange = { password.value = it },
-                        placeholder = { Text("Пароль",
-                            color = Color.Gray,
-                            style = TextStyle
-                                (
-                                fontFamily = MyCustomFont,
-                                fontWeight = FontWeight.Normal,
-                                fontSize = 15.sp
-                            )
-                        )
-                        },
+                        value = passwordState.value,
+                        onValueChange = { passwordState.value = it },
+                        placeholder = { Text("Пароль", color = Color.Gray, style = TextStyle(fontFamily = MyCustomFont, fontSize = 15.sp)) },
                         visualTransformation = PasswordVisualTransformation(),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
@@ -199,20 +188,30 @@ fun Authorization(navController: NavHostController,
                             focusedIndicatorColor = ColorFrame,
                             unfocusedIndicatorColor = Color.Gray,
                             focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
-
-                            )
+                            unfocusedTextColor = Color.White
+                        )
                     )
 
                     Button(
                         onClick = {
-                            if (login.value.text == savedlogin && password.value.text == savedpassword) {
-                                isAuthorized.value = true
-                                navController.navigate("main"){
-                                    popUpTo("auth") { inclusive = true }
+                            // 1. Сохраняем текст в простые переменные ДО вызова Supabase
+                            val inputEmail = loginState.value.text
+                            val inputPassword = passwordState.value.text
+
+                            scope.launch {
+                                try {
+                                    // 2. Теперь Котлин не запутается в именах
+                                    supabase.auth.signInWith(Email) {
+                                        email = inputEmail
+                                        password = inputPassword
+                                    }
+                                    isAuthorized.value = true
+                                    navController.navigate("main") {
+                                        popUpTo("auth") { inclusive = true }
+                                    }
+                                } catch (e: Exception) {
+                                    Toast.makeText(context, "Ошибка: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
                                 }
-                            } else {
-                                Toast.makeText(context, "Неверный логин или пароль", Toast.LENGTH_SHORT).show()
                             }
                         },
                         modifier = Modifier
@@ -221,41 +220,43 @@ fun Authorization(navController: NavHostController,
                             .height(55.dp)
                             .padding(top = 10.dp),
                         shape = RoundedCornerShape(13.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (login.value.text == savedlogin && password.value.text == savedpassword)
-                                ColorFrame else ColorButton
-                        )
+                        colors = ButtonDefaults.buttonColors(containerColor = ColorFrame)
                     ) {
-                        Text(text = "Вход",
+                        Text(
+                            text = "Вход",
                             color = Color.White,
-                            style = TextStyle(
-                                fontFamily = MyCustomFont,
-                                fontWeight = FontWeight.Medium,
-                                fontSize = 20.sp
-                            )
+                            style = TextStyle(fontFamily = MyCustomFont, fontWeight = FontWeight.Medium, fontSize = 20.sp)
                         )
-
                     }
-
                 }
             }
 
+            // Твоя кнопка Google
             IconButton(
-                onClick = {
-                    action.startFlow()
-                },
-                modifier = Modifier
-                    .size(45.dp)
-                    .padding(top = 13.dp)
+                onClick = { action.startFlow() },
+                modifier = Modifier.size(45.dp).padding(top = 13.dp)
             ) {
                 Icon(
                     painterResource(R.drawable.googleicon),
                     contentDescription = "Войти через Google",
-                    modifier = Modifier
-                        .size(45.dp),
+                    modifier = Modifier.size(45.dp),
                     tint = Color.Unspecified
                 )
             }
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            TextButton(
+                onClick = { navController.navigate("signupp") },
+            ) {
+                Text(
+                    text = "Создать новый аккаунт",
+                    modifier = Modifier.padding(top = 10.dp),
+                    color = Cvettextaneznachit,
+                    style = TextStyle(fontFamily = MyCustomFont, fontSize = 15.sp, textAlign = TextAlign.Center)
+                )
+            }
+            Spacer(modifier = Modifier.height(10.dp))
         }
     }
 }

@@ -33,7 +33,8 @@ import kotlin.Boolean
 
 fun MainScreen(
     navController: NavHostController,
-    Mainscreen: MutableState<Boolean>
+    Mainscreen: MutableState<Boolean>,
+    supabase: io.github.jan.supabase.SupabaseClient
 ) {
     var selectedItem by remember { mutableStateOf(1) }
 
@@ -127,7 +128,10 @@ fun MainScreen(
                 0 -> search()
                 1 -> Home()
                 2 -> izbrannoe()
-                3 -> profile()
+                3 -> profile(
+                    supabase = supabase,
+                    navController = navController
+                )
             }
     }
     }

@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,18 +46,27 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
 import coil.compose.rememberAsyncImagePainter
 import com.example.basementapp.ui.theme.ColorText
 import com.example.basementapp.ui.theme.Cvetpoiska
 import com.example.basementapp.ui.theme.MyCustomFont
 import com.example.basementapp.ui.theme.Spisokizbrannogo
+import io.github.jan.supabase.SupabaseClient
+import io.github.jan.supabase.auth.auth
+import kotlinx.coroutines.launch
 
 
 @Composable
 
-fun profile(){
+fun profile(
+    supabase: SupabaseClient,
+    navController: NavHostController
+){
 
     val uriHandler = LocalUriHandler.current  //открытие ссылки браузера
+
+    val scope = rememberCoroutineScope()
 
     var selectedImageUri by remember { mutableStateOf<Uri?>(null) }  //хранит ссылку на фото
 
@@ -228,6 +238,37 @@ fun profile(){
                              innerTextField()
                          }
                      }
+                 )
+             }
+
+             Spacer(
+                 modifier = Modifier
+                 .weight(1f)
+             )
+
+             TextButton(
+                 onClick = {
+                     scope.launch {
+                         try {
+                             supabase.auth.signOut()
+                             // После выхода возвращаемся на экран авторизации и чистим историю
+                             navController.navigate("auth") {
+                                 popUpTo(0) { inclusive = true }
+                             }
+                         } catch (e: Exception) {
+                             // Обработка ошибки выхода (если нужно)
+                         }
+                     }
+                 },
+                 modifier = Modifier.padding(bottom = 20.dp)
+             ) {
+                 Text(
+                     "Выйти из аккаунта",
+                     color = Color.Red.copy(alpha = 0.8f),
+                     style = TextStyle(
+                         fontFamily = MyCustomFont,
+                         fontWeight = FontWeight.Medium,
+                         fontSize = 13.sp)
                  )
              }
         }

@@ -11,6 +11,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.basementapp.screens.Authorization
 import com.example.basementapp.screens.MainScreen
+import com.example.basementapp.screens.signupp
 import com.example.basementapp.ui.theme.BasementAPPTheme
 
 import io.github.jan.supabase.createSupabaseClient
@@ -18,6 +19,9 @@ import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.compose.auth.ComposeAuth
 import io.github.jan.supabase.compose.auth.googleNativeLogin
 import io.github.jan.supabase.postgrest.Postgrest
+import androidx.compose.runtime.collectAsState
+import io.github.jan.supabase.auth.auth
+import io.github.jan.supabase.auth.status.SessionStatus
 
 class MainActivity : ComponentActivity() {
 
@@ -42,9 +46,18 @@ class MainActivity : ComponentActivity() {
                 val authState = remember { mutableStateOf(false) }
                 val mainScreenState = remember { mutableStateOf(false) }
 
+                //статус сессии в реальном времени
+                val sessionStatus = supabase.auth.sessionStatus.collectAsState()
+
+                // Логика определения стартового экрана
+                // Если статус Authenticated сразу в main иначе в auth
+                val startDest = remember(sessionStatus.value) {
+                    if (sessionStatus.value is SessionStatus.Authenticated) "main" else "auth"
+                }
+
                 NavHost(
                     navController = navController,
-                    startDestination = "auth"
+                    startDestination = startDest //динамический старт
                 ) {
                     composable("auth") {
                         Authorization(
@@ -57,7 +70,15 @@ class MainActivity : ComponentActivity() {
                     composable("main") {
                         MainScreen(
                             navController = navController,
-                            Mainscreen = mainScreenState
+                            Mainscreen = mainScreenState,
+                            supabase = supabase
+                        )
+                    }
+
+                    composable("signupp") {
+                        signupp(
+                            navController = navController,
+                            supabase = supabase
                         )
                     }
                 }
