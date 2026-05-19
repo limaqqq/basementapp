@@ -1,9 +1,8 @@
 package com.example.basementapp.screens
 
-import androidx.compose.foundation.layout.Box
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -30,7 +29,6 @@ import com.example.basementapp.ui.theme.MyCustomFont
 import com.example.basementapp.R
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.foundation.text.BasicTextField
 
 @Composable
 fun search() {
@@ -70,8 +68,7 @@ fun search() {
                     decorationBox = { innerTextField ->
                         if (searchText.value.isEmpty()) {
                             Text(
-                                text = "Найти",
-                                style = TextStyle(
+                                text = "Найти", style = TextStyle(
                                     fontFamily = MyCustomFont,
                                     fontWeight = FontWeight.Medium,
                                     color = Cvetpoiska,
@@ -80,14 +77,12 @@ fun search() {
                             )
                         }
                         innerTextField()
-                    }
-                )
+                    })
 
                 Icon(
                     painter = painterResource(R.drawable.fotooparat),
                     contentDescription = "Поиск по фото",
-                    modifier = Modifier
-                        .width(24.dp),
+                    modifier = Modifier.width(24.dp),
                     tint = Cvetpoiska
                 )
             }

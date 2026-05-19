@@ -65,14 +65,14 @@ dependencies {
 
     implementation("io.coil-kt:coil-compose:2.6.0")
 
-    // Supabase 3.0.2 (Самая новая)
+    // Supabase 3.0.2
     val supabaseVersion = "3.0.2"
     implementation("io.github.jan-tennert.supabase:postgrest-kt:$supabaseVersion")
     implementation("io.github.jan-tennert.supabase:auth-kt:$supabaseVersion")
     implementation("io.github.jan-tennert.supabase:compose-auth:$supabaseVersion")
     implementation("io.github.jan-tennert.supabase:compose-auth-ui:$supabaseVersion")
 
-    // Ktor 3.x (Нужен для Supabase 3.x)
+    // Ktor 3.x
     implementation("io.ktor:ktor-client-android:3.0.1")
     implementation("io.ktor:ktor-client-core:3.0.1")
 

@@ -288,7 +288,7 @@ fun AvatarImage(photoUri: Uri?, onAvatarClick: () -> Unit) {
             .clip(CircleShape)
             .border(2.dp, Color.Gray, CircleShape)
             .clickable { onAvatarClick() },
-        contentScale = ContentScale.Crop // Чтобы фото заполнило круг без искажений
+        contentScale = ContentScale.Crop
     )
 }
 
